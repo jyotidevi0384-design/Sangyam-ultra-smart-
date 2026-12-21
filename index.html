@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sangyam Smart Lab</title>
+  <style>
+    :root {
+      --bg: #070c18;
+      --card: rgba(19, 28, 54, 0.88);
+      --card2: rgba(26, 39, 75, 0.9);
+      --accent: #38bdf8;
+      --accent2: #a78bfa;
+      --ok: #34d399;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Subtle AI / Neural / Space background layer */
+    .ai-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(167, 139, 250, 0.22), transparent 45%),
+        linear-gradient(180deg, #091022 0%, #060913 100%);
+    }
+    .ai-bg svg {
+      width: 100%;
+      height: 100%;
+      opacity: 0.16;
+      object-fit: cover;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .brand { font-size: 24px; font-weight: 700; color: #e0f2fe; }
+    .hdr-right { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid rgba(148,163,184,0.35);
+      border-radius: 999px;
+      padding: 3px;
+    }
+    .lang-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #062033;
+    }
+    .btn {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid rgba(148,163,184,0.35);
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #062033;
+      border-color: var(--accent);
+    }
+    .btn.purple {
+      background: var(--accent2);
+      color: #0b1020;
+      border-color: var(--accent2);
+    }
+
+    /* Home 3 Big Options with subtle AI artwork */
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+    }
+    .big-choice {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(56,189,248,0.18), rgba(15,23,42,0.94));
+      border: 1px solid rgba(148,163,184,0.3);
+      border-radius: 22px;
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .big-choice::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.14;
+      pointer-events: none;
+    }
+    .big-choice[data-subj="math"]::before {
+      background-image: radial-gradient(circle at 75% 25%, #38bdf8 2px, transparent 2px),
+                        repeating-linear-gradient(45deg, rgba(56,189,248,0.25) 0 1px, transparent 1px 18px);
+    }
+    .big-choice[data-subj="gk"]::before {
+      background-image: radial-gradient(circle at 50% 50%, rgba(52,211,153,0.45) 0%, transparent 65%);
+    }
+    .big-choice[data-subj="science"]::before {
+      background-image: radial-gradient(circle at 30% 30%, rgba(167,139,250,0.5) 0%, transparent 55%),
+                        radial-gradient(circle at 80% 70%, rgba(56,189,248,0.45) 0%, transparent 55%);
+    }
+    .big-choice > * { position: relative; z-index: 1; }
+    .big-choice:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .big-choice .emoji { font-size: 42px; margin-bottom: 10px; }
+    .big-choice h2 { margin: 0 0 6px; font-size: 24px; color: #fff; }
+    .big-choice p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .extras-bar {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    #subjectView, #extraView { display: none; }
+    #subjectView.active, #extraView.active { display: block; }
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .search-row input {
+      flex: 1;
+      min-width: 220px;
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid rgba(148,163,184,0.35);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 16px;
+      outline: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(150deg, rgba(15,23,42,0.88), rgba(26,39,75,0.92)),
+        radial-gradient(circle at 90% 10%, rgba(167,139,250,0.24), transparent 55%);
+      border: 1px solid rgba(148,163,184,0.25);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+    }
+    .card h3 { margin: 0 0 6px; color: var(--accent); font-size: 17px; }
+    .card p { margin: 0 0 10px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mini-btn {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(15,23,42,0.85);
+      color: #e0f2fe;
+      border: 1px solid rgba(148,163,184,0.35);
+      cursor: pointer;
+    }
+    .web-box, .tool-box {
+      margin-top: 14px;
+      background: rgba(15,23,42,0.82);
+      border: 1px solid var(--accent2);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .web-box { display: none; }
+    .web-box.active { display: block; }
+    .web-box h4, .tool-box h3 { margin: 0 0 8px; color: #ddd6fe; }
+    .web-box p, .tool-box p { margin: 0; color: var(--text); font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+    .preview-img {
+      max-width: 260px;
+      max-height: 190px;
+      border-radius: 10px;
+      margin-top: 10px;
+      display: none;
+      border: 1px solid rgba(148,163,184,0.35);
+    }
+    .table-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+    }
+    .t-item {
+      background: var(--card2);
+      padding: 9px 10px;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="ai-bg" aria-hidden="true">
+    <svg viewBox="0 0 1200 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="220" cy="180" r="110" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <circle cx="960" cy="220" r="150" stroke="#a78bfa" stroke-width="1.5" stroke-dasharray="4 8"/>
+      <path d="M120 620 C 340 420, 620 560, 1080 310" stroke="#38bdf8" stroke-width="2"/>
+      <path d="M180 140 L 520 360 L 920 190 L 1060 560" stroke="#a78bfa" stroke-width="1.2"/>
+      <circle cx="520" cy="360" r="8" fill="#38bdf8"/>
+      <circle cx="920" cy="190" r="8" fill="#a78bfa"/>
+      <circle cx="1060" cy="560" r="7" fill="#34d399"/>
+    </svg>
+  </div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand" id="topTitle">Sangyam</div>
+      <div class="hdr-right">
+        <div class="lang-toggle" aria-label="Language switch">
+          <button type="button" class="lang-btn active" id="langHi" data-lang="hi">हिंदी</button>
+          <button type="button" class="lang-btn" id="langEn" data-lang="en">English</button>
+        </div>
+        <button type="button" class="btn" id="homeBtn" style="display:none;"></button>
+        <button type="button" class="btn" id="stopBtn"></button>
+      </div>
+    </header>
+
+    <section id="homeView">
+      <div class="home-grid">
+        <div class="big-choice" data-subj="math">
+          <div class="emoji">📐</div>
+          <h2 id="homeMathTitle"></h2>
+          <p id="homeMathDesc"></p>
+        </div>
+        <div class="big-choice" data-subj="gk">
+          <div class="emoji">🌍</div>
+          <h2 id="homeGkTitle"></h2>
+          <p id="homeGkDesc"></p>
+        </div>
+        <div class="big-choice" data-subj="science">
+          <div class="emoji">🔬</div>
+          <h2 id="homeSciTitle"></h2>
+          <p id="homeSciDesc"></p>
+        </div>
+      </div>
+
+      <div class="extras-bar">
+        <button type="button" class="btn purple" id="btnFlash" data-extra="flash"></button>
+        <button type="button" class="btn" id="btnQuiz" data-extra="quiz"></button>
+        <button type="button" class="btn" id="btnSaved" data-extra="saved"></button>
+      </div>
+    </section>
+
+    <section id="subjectView">
+      <div class="panel">
+        <div class="search-row">
+          <input id="searchInput" type="text" />
+          <button type="button" class="btn primary" id="searchBtn"></button>
+        </div>
+
+        <div id="webResult" class="web-box">
+          <h4 id="webTitle"></h4>
+          <p id="webText"></p>
+        </div>
+
+        <div class="grid" id="cardsGrid" style="margin-top:12px;"></div>
+
+        <div id="mathExtra" class="tool-box" style="display:none;">
+          <h3 id="photoSolverTitle"></h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="mathPhoto" accept="image/*" capture="environment" style="color:var(--muted);" />
+            <input id="mathExpr" type="text" style="flex:1;min-width:210px;background:var(--card2);color:#fff;border:1px solid rgba(148,163,184,0.35);padding:9px 12px;border-radius:10px;" />
+            <button type="button" class="btn primary" id="solveBtn"></button>
+          </div>
+          <img id="photoPreview" class="preview-img" alt="Math photo" />
+          <p id="mathSteps" style="margin-top:10px;"></p>
+
+          <h3 id="tableTitle" style="margin-top:16px;"></h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="tableNum" type="number" value="12" style="width:110px;background:var(--card2);color:#fff;border:1px solid rgba(148,163,184,0.35);padding:9px 12px;border-radius:10px;" />
+            <button type="button" class="btn" id="tableBtn"></button>
+          </div>
+          <div class="table-grid" id="tableOut"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="extraView">
+      <div class="panel">
+        <div id="extraContent"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const UI = {
+      hi: {
+        homeBtn: "← मुख्य मेनू",
+        stopBtn: "आवाज़ रोकें",
+        math: "गणित",
+        gk: "सामान्य ज्ञान",
+        science: "विज्ञान",
+        mathDesc: "फ़ोटो से मैथ सॉल्वर, पहाड़े, सूत्र और सर्च",
+        gkDesc: "भारत, विश्व और रिलेटेड सर्च",
+        scienceDesc: "गैलेक्सी, सौरमंडल, प्रयोग और सर्च",
+        flash: "फ़्लैशकार्ड रिवीज़न",
+        quiz: "क्विज़ चैलेंज",
+        saved: (n) => `सेव किए गए नोट्स (${n})`,
+        searchPlaceholder: "कुछ भी सर्च करें...",
+        searchBtn: "खोजें",
+        speak: "बोलें",
+        save: "सेव",
+        remove: "हटाएँ",
+        nextCard: "अगला कार्ड",
+        listen: "बोलकर सुनें",
+        score: (s, t) => `स्कोर: ${s} / ${t}`,
+        correct: "सही उत्तर! शाबाश।",
+        wrong: (ans) => `सही उत्तर है: ${ans}`,
+        noSaved: "कोई नोट सेव नहीं है",
+        noSavedDesc: "किसी भी कार्ड पर 'सेव' दबाएँ।",
+        savedAlert: "नोट सेव हो गया।",
+        photoSolverTitle: "📷 फ़ोटो से मैथ सवाल हल करें",
+        mathExprPlaceholder: "जैसे: (24 + 16) * 2 / 4 या 2x + 6 = 14",
+        solveBtn: "पूरा हल दिखाएँ",
+        mathDefault: "फ़ोटो चुनें या सवाल लिखें — यहाँ स्टेप-बाय-स्टेप हल दिखेगा।",
+        readingPhoto: "फ़ोटो से सवाल पढ़ा जा रहा है...",
+        photoError: "फ़ोटो से टेक्स्ट नहीं पढ़ा जा सका। कृपया बॉक्स में सवाल लिखकर हल करें।",
+        enterMath: "कृपया मैथ का सवाल लिखें।",
+        badMath: "सही गणित का भाव लिखें।",
+        cantSolve: "इस सवाल का सीधा उत्तर नहीं निकल सका।",
+        cleanRetry: "कृपया गणना को थोड़ा साफ़ करके दोबारा लिखें।",
+        tableTitle: "पहाड़ा जनरेटर",
+        tableBtn: "पहाड़ा देखें",
+        searching: (q) => `"${q}" से जुड़े नतीजे खोजे जा रहे हैं...`,
+        wait: "कृपया प्रतीक्षा करें।",
+        relatedTitle: (q) => `"${q}" से संबंधित जानकारी`,
+        offlineTitle: (q) => `${q} (ऑफ़लाइन नोट)`,
+        fallbackTitle: (q) => `${q} (संबंधित सारांश)`,
+        fallbackBody: (q, subj) => `${q} (${subj}): मुख्य अवधारणा समझने के लिए इसकी परिभाषा, उदाहरण और उपयोग को नोट करें।`,
+        flashTitle: "फ़्लैशकार्ड",
+        quizTitle: "क्विज़",
+        savedTitle: "सेव किए गए नोट्स",
+        stepEq: (expr, a, b, c, x) => `समीकरण: ${expr}\nचरण 1: ${a}x = ${c} - (${b}) = ${c - b}\nचरण 2: x = (${c - b}) / ${a} = ${x}\nअंतिम उत्तर: x = ${x}`,
+        stepExpr: (expr, norm, val) => `सवाल: ${expr}\nगणना: ${norm}\nअंतिम उत्तर: ${val}`,
+        speakX: (x) => `एक्स का मान ${x} है।`,
+        speakAns: (v) => `उत्तर ${v} है।`,
+        speechLang: "hi-IN",
+        wikiLang: "hi"
+      },
+      en: {
+        homeBtn: "← Home",
+        stopBtn: "Stop Voice",
+        math: "Math",
+        gk: "GK",
+        science: "Science",
+        mathDesc: "Photo math solver, tables, formulas & search",
+        gkDesc: "India, world facts & related search",
+        scienceDesc: "Galaxy, solar system, experiments & search",
+        flash: "Flashcard Revision",
+        quiz: "Quiz Challenge",
+        saved: (n) => `Saved Notes (${n})`,
+        searchPlaceholder: "Search anything...",
+        searchBtn: "Search",
+        speak: "Speak",
+        save: "Save",
+        remove: "Remove",
+        nextCard: "Next Card",
+        listen: "Listen",
+        score: (s, t) => `Score: ${s} / ${t}`,
+        correct: "Correct answer! Well done.",
+        wrong: (ans) => `Correct answer: ${ans}`,
+        noSaved: "No saved notes yet",
+        noSavedDesc: "Tap 'Save' on any card to keep it here.",
+        savedAlert: "Note saved.",
+        photoSolverTitle: "📷 Photo Math Solver",
+        mathExprPlaceholder: "Example: (24 + 16) * 2 / 4 or 2x + 6 = 14",
+        solveBtn: "Show Full Solution",
+        mathDefault: "Choose a photo or type a question to see step-by-step solution.",
+        readingPhoto: "Reading question from photo...",
+        photoError: "Could not read text from the photo. Please type the question in the box.",
+        enterMath: "Please enter a math question.",
+        badMath: "Please enter a valid math expression.",
+        cantSolve: "Could not compute a direct answer for this.",
+        cleanRetry: "Please clean up the expression and try again.",
+        tableTitle: "Multiplication Table Generator",
+        tableBtn: "Show Table",
+        searching: (q) => `Searching related results for "${q}"...`,
+        wait: "Please wait.",
+        relatedTitle: (q) => `Related information for "${q}"`,
+        offlineTitle: (q) => `${q} (Offline Note)`,
+        fallbackTitle: (q) => `${q} (Related Summary)`,
+        fallbackBody: (q, subj) => `${q} (${subj}): Note its definition, key examples, and everyday uses to understand the topic clearly.`,
+        flashTitle: "Flashcards",
+        quizTitle: "Quiz",
+        savedTitle: "Saved Notes",
+        stepEq: (expr, a, b, c, x) => `Equation: ${expr}\nStep 1: ${a}x = ${c} - (${b}) = ${c - b}\nStep 2: x = (${c - b}) / ${a} = ${x}\nFinal Answer: x = ${x}`,
+        stepExpr: (expr, norm, val) => `Question: ${expr}\nCalculation: ${norm}\nFinal Answer: ${val}`,
+        speakX: (x) => `The value of x is ${x}.`,
+        speakAns: (v) => `The answer is ${v}.`,
+        speechLang: "en-IN",
+        wikiLang: "en"
+      }
+    };
+
+    const DB = {
+      hi: {
+        science: [
+          { title: "गैलेक्सी", info: "गैलेक्सी अरबों तारों, गैस और धूल का विशाल समूह है। हमारी गैलेक्सी मिल्की वे है।" },
+          { title: "सौरमंडल", info: "सूर्य और उसके चारों ओर घूमने वाले 8 ग्रह मिलकर सौरमंडल बनाते हैं।" },
+          { title: "गुरुत्वाकर्षण", info: "यह आकर्षण बल ग्रहों को कक्षा में और वस्तुओं को पृथ्वी की सतह पर रखता है।" },
+          { title: "प्रकाश संश्लेषण", info: "पौधे सूर्य के प्रकाश, जल और कार्बन डाइऑक्साइड से भोजन व ऑक्सीजन बनाते हैं।" },
+          { title: "पदार्थ की अवस्थाएँ", info: "ठोस, द्रव, गैस और प्लाज़्मा — ताप व दाब बदलने पर अवस्था बदलती है।" }
+        ],
+        gk: [
+          { title: "भारत की राजधानी", info: "नई दिल्ली भारत की राजधानी है।" },
+          { title: "प्रमुख ग्रह", info: "बृहस्पति सबसे बड़ा ग्रह है और बुध सबसे छोटा।" },
+          { title: "राष्ट्रीय प्रतीक", info: "भारत का राष्ट्रीय पशु बाघ, पक्षी मोर और पुष्प कमल है।" },
+          { title: "विश्व के महाद्वीप", info: "एशिया, अफ्रीका, उत्तरी अमेरिका, दक्षिणी अमेरिका, अंटार्कटिका, यूरोप और ऑस्ट्रेलिया।" }
+        ],
+        math: [
+          { title: "BODMAS नियम", info: "पहले कोष्ठक, फिर घात, भाग, गुणा, जोड़ और अंत में घटाव हल करें।" },
+          { title: "क्षेत्रफल के सूत्र", info: "वर्ग = भुजा², आयत = लंबाई × चौड़ाई, वृत्त = π × r²।" },
+          { title: "रैखिक समीकरण", info: "अचर पद को दूसरी तरफ ले जाकर x का मान निकालते हैं।" },
+          { title: "प्रतिशत व औसत", info: "औसत = कुल योग ÷ संख्या। प्रतिशत = (भाग ÷ कुल) × 100।" }
+        ]
+      },
+      en: {
+        science: [
+          { title: "Galaxy", info: "A galaxy is a vast system of billions of stars, gas, and dust. Our galaxy is the Milky Way." },
+          { title: "Solar System", info: "The Sun and the 8 planets orbiting around it form our Solar System." },
+          { title: "Gravity", info: "Gravity is the force that keeps planets in orbit and objects grounded on Earth." },
+          { title: "Photosynthesis", info: "Plants use sunlight, water, and carbon dioxide to make food and release oxygen." },
+          { title: "States of Matter", info: "Solid, liquid, gas, and plasma — changing temperature or pressure changes the state." }
+        ],
+        gk: [
+          { title: "Capital of India", info: "New Delhi is the capital of India." },
+          { title: "Major Planets", info: "Jupiter is the largest planet and Mercury is the smallest." },
+          { title: "National Symbols", info: "India's national animal is the tiger, bird is the peacock, and flower is the lotus." },
+          { title: "Continents of the World", info: "Asia, Africa, North America, South America, Antarctica, Europe, and Australia." }
+        ],
+        math: [
+          { title: "BODMAS Rule", info: "Solve Brackets first, then Orders, Division, Multiplication, Addition, and Subtraction." },
+          { title: "Area Formulas", info: "Square = side², Rectangle = length × width, Circle = π × r²." },
+          { title: "Linear Equations", info: "Move the constant term to the other side to isolate and solve for x." },
+          { title: "Percentage & Average", info: "Average = sum ÷ count. Percentage = (part ÷ total) × 100." }
+        ]
+      }
+    };
+
+    const QUIZ = {
+      hi: [
+        { q: "हमारी गैलेक्सी का नाम क्या है?", o: ["एंड्रोमेडा", "मिल्की वे", "ओरियन"], a: 1 },
+        { q: "सौरमंडल में कितने ग्रह हैं?", o: ["7", "8", "9"], a: 1 },
+        { q: "यदि 2x + 6 = 14 हो, तो x क्या होगा?", o: ["3", "4", "5"], a: 1 },
+        { q: "भारत की राजधानी कौन-सी है?", o: ["मुंबई", "नई दिल्ली", "जयपुर"], a: 1 }
+      ],
+      en: [
+        { q: "What is the name of our galaxy?", o: ["Andromeda", "Milky Way", "Orion"], a: 1 },
+        { q: "How many planets are in the Solar System?", o: ["7", "8", "9"], a: 1 },
+        { q: "If 2x + 6 = 14, what is x?", o: ["3", "4", "5"], a: 1 },
+        { q: "What is the capital of India?", o: ["Mumbai", "New Delhi", "Jaipur"], a: 1 }
+      ]
+    };
+
+    let lang = "hi";
+    let currentView = "home";
+    let currentSubject = "science";
+    let currentExtra = "flash";
+    let savedNotes = [];
+    let flashIndex = 0;
+    let quizIndex = 0, quizScore = 0;
+
+    try {
+      lang = localStorage.getItem("sangyam_lang") || "hi";
+      savedNotes = JSON.parse(localStorage.getItem("sangyam_saved") || "[]");
+    } catch (_) {}
+
+    function t() { return UI[lang] || UI.hi; }
+
+    function speak(text) {
+      try {
+        if (!("speechSynthesis" in window)) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = t().speechLang;
+        speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function applyUIText() {
+      const u = t();
+      document.getElementById("homeBtn").textContent = u.homeBtn;
+      document.getElementById("stopBtn").textContent = u.stopBtn;
+      document.getElementById("homeMathTitle").textContent = u.math;
+      document.getElementById("homeMathDesc").textContent = u.mathDesc;
+      document.getElementById("homeGkTitle").textContent = u.gk;
+      document.getElementById("homeGkDesc").textContent = u.gkDesc;
+      document.getElementById("homeSciTitle").textContent = u.science;
+      document.getElementById("homeSciDesc").textContent = u.scienceDesc;
+      document.getElementById("btnFlash").textContent = u.flash;
+      document.getElementById("btnQuiz").textContent = u.quiz;
+      document.getElementById("btnSaved").textContent = u.saved(savedNotes.length);
+      document.getElementById("searchInput").placeholder = u.searchPlaceholder;
+      document.getElementById("searchBtn").textContent = u.searchBtn;
+      document.getElementById("photoSolverTitle").textContent = u.photoSolverTitle;
+      document.getElementById("mathExpr").placeholder = u.mathExprPlaceholder;
+      document.getElementById("solveBtn").textContent = u.solveBtn;
+      document.getElementById("tableTitle").textContent = u.tableTitle;
+      document.getElementById("tableBtn").textContent = u.tableBtn;
+      if (currentView === "home") document.getElementById("topTitle").textContent = "Sangyam";
+    }
+
+    function setLang(newLang) {
+      lang = newLang;
+      try { localStorage.setItem("sangyam_lang", lang); } catch (_) {}
+      document.documentElement.lang = lang;
+      document.getElementById("langHi").classList.toggle("active", lang === "hi");
+      document.getElementById("langEn").classList.toggle("active", lang === "en");
+      applyUIText();
+      if (currentView === "subject") {
+        handleSearch();
+        document.getElementById("mathSteps").textContent = t().mathDefault;
+        document.getElementById("topTitle").textContent = `Sangyam — ${t()[currentSubject]}`;
+      } else if (currentView === "extra") {
+        openExtra(currentExtra);
+      }
+    }
+
+    function openSubject(subj) {
+      currentView = "subject";
+      currentSubject = subj;
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("extraView").classList.remove("active");
+      document.getElementById("subjectView").classList.add("active");
+      document.getElementById("homeBtn").style.display = "inline-block";
+      document.getElementById("topTitle").textContent = `Sangyam — ${t()[subj]}`;
+      document.getElementById("searchInput").value = "";
+      document.getElementById("webResult").classList.remove("active");
+      document.getElementById("mathExtra").style.display = subj === "math" ? "block" : "none";
+      document.getElementById("mathSteps").textContent = t().mathDefault;
+      if (subj === "math") makeTable();
+      renderCards([]);
+    }
+
+    function goHome() {
+      currentView = "home";
+      try { speechSynthesis.cancel(); } catch (_) {}
+      document.getElementById("subjectView").classList.remove("active");
+      document.getElementById("extraView").classList.remove("active");
+      document.getElementById("homeView").style.display = "block";
+      document.getElementById("homeBtn").style.display = "none";
+      document.getElementById("topTitle").textContent = "Sangyam";
+    }
+
+    function renderCards(items) {
+      const grid = document.getElementById("cardsGrid");
+      const list = items.length ? items : (DB[lang][currentSubject] || []);
+      const u = t();
+      grid.innerHTML = "";
+
+      list.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "card";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = item.title;
+
+        const p = document.createElement("p");
+        p.textContent = item.info;
+
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+
+        const speakBtn = document.createElement("button");
+        speakBtn.type = "button";
+        speakBtn.className = "mini-btn";
+        speakBtn.textContent = u.speak;
+        speakBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speak(`${item.title}. ${item.info}`);
+        });
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "mini-btn";
+        saveBtn.textContent = u.save;
+        saveBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          savedNotes.unshift({ title: item.title, info: item.info });
+          savedNotes = savedNotes.slice(0, 20);
+          try { localStorage.setItem("sangyam_saved", JSON.stringify(savedNotes)); } catch (_) {}
+          applyUIText();
+          alert(u.savedAlert);
+        });
+
+        actions.appendChild(speakBtn);
+        actions.appendChild(saveBtn);
+        div.appendChild(h3);
+        div.appendChild(p);
+        div.appendChild(actions);
+
+        div.addEventListener("click", () => speak(`${item.title}. ${item.info}`));
+        grid.appendChild(div);
+      });
+    }
+
+    function handleSearch() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const pool = [...(DB[lang][currentSubject] || []), ...DB[lang].science, ...DB[lang].gk, ...DB[lang].math];
+      const matches = pool.filter(x => !q || (x.title + " " + x.info).toLowerCase().includes(q));
+      renderCards(matches.slice(0, 8));
+    }
+
+    async function searchRelated() {
+      const q = document.getElementById("searchInput").value.trim();
+      if (!q) { renderCards([]); return; }
+      handleSearch();
+
+      const u = t();
+      const box = document.getElementById("webResult");
+      const titleEl = document.getElementById("webTitle");
+      const textEl = document.getElementById("webText");
+      box.classList.add("active");
+      titleEl.textContent = u.searching(q);
+      textEl.textContent = u.wait;
+
+      const builtFallback = u.fallbackBody(q, u[currentSubject]);
+      if (!navigator.onLine) {
+        titleEl.textContent = u.offlineTitle(q);
+        textEl.textContent = builtFallback;
+        return;
+      }
+
+      try {
+        const url = `https://${u.wikiLang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=3&namespace=0&format=json&origin=*`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const titles = data[1] || [];
+        const descs = data[2] || [];
+        if (titles.length) {
+          const lines = titles.map((ti, i) => `• ${ti}: ${descs[i] || ""}`);
+          titleEl.textContent = u.relatedTitle(q);
+          textEl.textContent = lines.join("\n");
+          speak(lines[0]);
+          return;
+        }
+      } catch (_) {}
+
+      titleEl.textContent = u.fallbackTitle(q);
+      textEl.textContent = builtFallback;
+    }
+
+    function openExtra(mode) {
+      currentView = "extra";
+      currentExtra = mode;
+      document.getElementById("homeView").style.display = "none";
+      document.getElementById("subjectView").classList.remove("active");
+      document.getElementById("extraView").classList.add("active");
+      document.getElementById("homeBtn").style.display = "inline-block";
+      const box = document.getElementById("extraContent");
+      const u = t();
+      box.innerHTML = "";
+
+      const panel = document.createElement("div");
+      panel.className = "tool-box";
+
+      if (mode === "flash") {
+        document.getElementById("topTitle").textContent = `Sangyam — ${u.flashTitle}`;
+        const all = [...DB[lang].science, ...DB[lang].gk, ...DB[lang].math];
+        const cur = all[flashIndex % all.length];
+
+        const h3 = document.createElement("h3");
+        h3.textContent = cur.title;
+        const p = document.createElement("p");
+        p.textContent = cur.info;
+
+        const row = document.createElement("div");
+        row.style.cssText = "margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;";
+
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "btn primary";
+        nextBtn.textContent = u.nextCard;
+        nextBtn.addEventListener("click", () => { flashIndex++; openExtra("flash"); });
+
+        const listenBtn = document.createElement("button");
+        listenBtn.type = "button";
+        listenBtn.className = "btn";
+        listenBtn.textContent = u.listen;
+        listenBtn.addEventListener("click", () => speak(`${cur.title}. ${cur.info}`));
+
+        row.appendChild(nextBtn);
+        row.appendChild(listenBtn);
+        panel.appendChild(h3);
+        panel.appendChild(p);
+        panel.appendChild(row);
+        box.appendChild(panel);
+      } else if (mode === "quiz") {
+        document.getElementById("topTitle").textContent = `Sangyam — ${u.quizTitle}`;
+        const list = QUIZ[lang];
+        const item = list[quizIndex % list.length];
+
+        const h3 = document.createElement("h3");
+        h3.textContent = u.score(quizScore, list.length);
+        const p = document.createElement("p");
+        p.style.cssText = "margin-bottom:10px;font-weight:600;";
+        p.textContent = item.q;
+
+        const opts = document.createElement("div");
+        opts.style.cssText = "display:grid;gap:8px;";
+
+        const res = document.createElement("p");
+        res.style.cssText = "margin-top:10px;color:var(--ok);";
+
+        item.o.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn";
+          b.textContent = opt;
+          b.addEventListener("click", () => {
+            if (i === item.a) {
+              quizScore++;
+              res.textContent = u.correct;
+            } else {
+              res.textContent = u.wrong(item.o[item.a]);
+            }
+            setTimeout(() => { quizIndex++; openExtra("quiz"); }, 1000);
+          });
+          opts.appendChild(b);
+        });
+
+        panel.appendChild(h3);
+        panel.appendChild(p);
+        panel.appendChild(opts);
+        panel.appendChild(res);
+        box.appendChild(panel);
+      } else {
+        document.getElementById("topTitle").textContent = `Sangyam — ${u.savedTitle}`;
+        if (!savedNotes.length) {
+          const h3 = document.createElement("h3");
+          h3.textContent = u.noSaved;
+          const p = document.createElement("p");
+          p.textContent = u.noSavedDesc;
+          panel.appendChild(h3);
+          panel.appendChild(p);
+          box.appendChild(panel);
+        } else {
+          const grid = document.createElement("div");
+          grid.className = "grid";
+          savedNotes.forEach((n, i) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            const h3 = document.createElement("h3");
+            h3.textContent = n.title;
+            const p = document.createElement("p");
+            p.textContent = n.info;
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "mini-btn";
+            del.textContent = u.remove;
+            del.addEventListener("click", () => {
+              savedNotes.splice(i, 1);
+              try { localStorage.setItem("sangyam_saved", JSON.stringify(savedNotes)); } catch (_) {}
+              applyUIText();
+              openExtra("saved");
+            });
+            card.appendChild(h3);
+            card.appendChild(p);
+            card.appendChild(del);
+            grid.appendChild(card);
+          });
+          box.appendChild(grid);
+        }
+      }
+    }
+
+    function loadTesseract() {
+      return new Promise((resolve, reject) => {
+        if (window.Tesseract) return resolve(window.Tesseract);
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+        s.onload = () => resolve(window.Tesseract);
+        s.onerror = reject;
+        document.head.appendChild(s);
+      });
+    }
+
+    async function solvePhoto(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const img = document.getElementById("photoPreview");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+      const out = document.getElementById("mathSteps");
+      out.textContent = t().readingPhoto;
+
+      try {
+        const Tess = await loadTesseract();
+        const res = await Tess.recognize(file, "eng");
+        const raw = (res.data.text || "").trim();
+        const clean = raw.replace(/×/g, "*").replace(/÷/g, "/").replace(/\s+/g, " ").trim();
+        document.getElementById("mathExpr").value = clean;
+        solveMathText();
+      } catch (_) {
+        out.textContent = t().photoError;
+      }
+    }
+
+    function solveMathText() {
+      const expr = document.getElementById("mathExpr").value.trim();
+      const out = document.getElementById("mathSteps");
+      const u = t();
+      if (!expr) { out.textContent = u.enterMath; return; }
+
+      const eqMatch = expr.replace(/\s+/g, "").match(/^([+-]?\d*)x([+-]\d+)=([+-]?\d+)$/i);
+      if (eqMatch) {
+        const a = eqMatch[1] === "" || eqMatch[1] === "+" ? 1 : (eqMatch[1] === "-" ? -1 : Number(eqMatch[1]));
+        const b = Number(eqMatch[2]);
+        const c = Number(eqMatch[3]);
+        const x = (c - b) / a;
+        out.textContent = u.stepEq(expr, a, b, c, x);
+        speak(u.speakX(x));
+        return;
+      }
+
+      const normalized = expr.replace(/×/g, "*").replace(/÷/g, "/").replace(/[^0-9+\-*/().\s]/g, "");
+      if (!normalized) { out.textContent = u.badMath; return; }
+
+      try {
+        const val = Function('"use strict";return (' + normalized + ')')();
+        if (typeof val === "number" && Number.isFinite(val)) {
+          out.textContent = u.stepExpr(expr, normalized, val);
+          speak(u.speakAns(val));
+        } else {
+          out.textContent = u.cantSolve;
+        }
+      } catch (_) {
+        out.textContent = u.cleanRetry;
+      }
+    }
+
+    function makeTable() {
+      const n = Number(document.getElementById("tableNum").value) || 1;
+      const out = document.getElementById("tableOut");
+      out.innerHTML = "";
+      for (let i = 1; i <= 10; i++) {
+        const d = document.createElement("div");
+        d.className = "t-item";
+        d.textContent = `${n} × ${i} = ${n * i}`;
+        out.appendChild(d);
+      }
+    }
+
+    // Bind static events cleanly
+    document.getElementById("langHi").addEventListener("click", () => setLang("hi"));
+    document.getElementById("langEn").addEventListener("click", () => setLang("en"));
+    document.getElementById("homeBtn").addEventListener("click", goHome);
+    document.getElementById("stopBtn").addEventListener("click", () => { try { speechSynthesis.cancel(); } catch (_) {} });
+    document.querySelectorAll(".big-choice").forEach(el => {
+      el.addEventListener("click", () => openSubject(el.dataset.subj));
+    });
+    document.getElementById("btnFlash").addEventListener("click", () => openExtra("flash"));
+    document.getElementById("btnQuiz").addEventListener("click", () => openExtra("quiz"));
+    document.getElementById("btnSaved").addEventListener("click", () => openExtra("saved"));
+    document.getElementById("searchInput").addEventListener("input", handleSearch);
+    document.getElementById("searchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") searchRelated(); });
+    document.getElementById("searchBtn").addEventListener("click", searchRelated);
+    document.getElementById("mathPhoto").addEventListener("change", solvePhoto);
+    document.getElementById("solveBtn").addEventListener("click", solveMathText);
+    document.getElementById("tableBtn").addEventListener("click", makeTable);
+
+    setLang(lang);
+  </script>
+</body>
+</html>
